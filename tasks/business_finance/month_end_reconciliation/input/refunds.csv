@@ -1,0 +1,2 @@
+refund_id,payment_id,bank_reference,posting_date,amount
+RF-01,PAY-01,REF-001,2025-01-29,50.00

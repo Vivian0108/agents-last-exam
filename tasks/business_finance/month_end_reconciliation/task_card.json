@@ -1,0 +1,31 @@
+{
+  "taskId": "business_finance/month_end_reconciliation",
+  "title": "Month-End Accounts Receivable Reconciliation",
+  "summary": "Reconcile synthetic invoices, customer remittances, bank activity, credits, and refunds at month end; report allocations, balances, and exceptions.",
+  "category": "business_finance",
+  "software": ["Python"],
+  "taskPrompt": "Act as an accountant closing the books for fictional Northstar Supplies as of 2025-01-31. Read the accounting policy and CSV records in input/. Write allocations.csv, invoice_balances.csv, exceptions.csv, and summary.json to output/ using the specified schemas. Do not modify inputs or use external data.",
+  "agentMustDo": [
+    "Reconcile posted customer payments with invoice references and bank deposits.",
+    "Apply the credit note and refund, recognize the duplicate bank row, and respect the cutoff.",
+    "Flag the ambiguous remittance instead of guessing an allocation.",
+    "Produce the four required CSV and JSON files."
+  ],
+  "inputFiles": [
+    {"name": "task_prompt.md", "format": "Markdown", "path": "input/task_prompt.md", "description": "Accounting policy and output contract."},
+    {"name": "invoices.csv", "format": "CSV", "path": "input/invoices.csv", "description": "Open customer invoices."},
+    {"name": "payments.csv", "format": "CSV", "path": "input/payments.csv", "description": "Customer remittance records."},
+    {"name": "bank.csv", "format": "CSV", "path": "input/bank.csv", "description": "Bank feed with deposit and refund records."},
+    {"name": "credits.csv", "format": "CSV", "path": "input/credits.csv", "description": "Approved invoice credits."},
+    {"name": "refunds.csv", "format": "CSV", "path": "input/refunds.csv", "description": "Refunds against customer payments."}
+  ],
+  "referenceFiles": [
+    {"name": "allocations.csv", "format": "CSV", "path": "output/allocations.csv", "description": "Payment-to-invoice allocations."},
+    {"name": "invoice_balances.csv", "format": "CSV", "path": "output/invoice_balances.csv", "description": "Open balance for each invoice."},
+    {"name": "exceptions.csv", "format": "CSV", "path": "output/exceptions.csv", "description": "Ambiguous, duplicate, and post-cutoff records."},
+    {"name": "summary.json", "format": "JSON", "path": "output/summary.json", "description": "Reconciliation totals."}
+  ],
+  "evaluation": "Schema-invalid or missing submissions score zero. Otherwise, score allocations (40%), invoice balances (30%), exceptions (20%), and summary totals (10%) against the reference staged after the agent run. Table components use multiset F1, penalizing missing, incorrect, and duplicate rows.",
+  "vm": {"machineType": "c4-standard-4", "snapshot": "cpu-free-ubuntu", "timeout": 7200},
+  "requiredSystemPackages": []
+}

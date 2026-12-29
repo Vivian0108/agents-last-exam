@@ -1,0 +1,13 @@
+name: reconciliation-ci
+agents:
+  - agent.yaml
+environment: environment.yaml
+tasks:
+  - path: business_finance/month_end_reconciliation
+output:
+  root: .logs/ale
+concurrency: 1
+auto_resume: false
+max_attempts: 1
+wall_time_s: 1200
+cleanup_mode: delete

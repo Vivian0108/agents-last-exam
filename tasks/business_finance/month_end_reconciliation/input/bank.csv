@@ -1,0 +1,8 @@
+row_id,bank_reference,posting_date,direction,amount
+BANK-01,DEP-001,2025-01-08,deposit,600.00
+BANK-02,DEP-002,2025-01-19,deposit,400.00
+BANK-03,DEP-003,2025-01-21,deposit,800.00
+BANK-03-DUP,DEP-003,2025-01-21,deposit,800.00
+BANK-04,DEP-004,2025-01-26,deposit,250.00
+BANK-05,DEP-005,2025-02-01,deposit,400.00
+BANK-06,REF-001,2025-01-29,withdrawal,50.00

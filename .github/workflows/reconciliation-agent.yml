@@ -1,0 +1,44 @@
+name: Reconciliation agent trial
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      UV_PYTHON: "3.12"
+      CUA_TELEMETRY_ENABLED: "false"
+      CUA_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+      - name: Install framework
+        run: uv sync --locked --no-dev
+      - name: Build lightweight sandbox
+        run: docker build -f tasks/business_finance/month_end_reconciliation/ci/Dockerfile -t ale-reconciliation-ci:local .
+      - name: Stage task data on the runner
+        env:
+          ALE_RECONCILIATION_REFERENCE: ${{ secrets.ALE_RECONCILIATION_REFERENCE }}
+        run: |
+          set -eu
+          test -n "$ALE_RECONCILIATION_REFERENCE"
+          export ALE_TASK_DATA_ROOT="$RUNNER_TEMP/ale-task-data"
+          base="$ALE_TASK_DATA_ROOT/business_finance/month_end_reconciliation/base"
+          mkdir -p "$base/input" "$base/reference"
+          cp tasks/business_finance/month_end_reconciliation/input/* "$base/input/"
+          python -c 'import json, os, pathlib; p=pathlib.Path(os.environ["ALE_TASK_DATA_ROOT"])/"business_finance/month_end_reconciliation/base/reference/expected.json"; p.write_text(json.dumps(json.loads(os.environ["ALE_RECONCILIATION_REFERENCE"])))'
+          echo "ALE_TASK_DATA_ROOT=$ALE_TASK_DATA_ROOT" >> "$GITHUB_ENV"
+      - name: Run agent trial
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          set -eu
+          test -n "$OPENAI_API_KEY"
+          uv run python tasks/business_finance/month_end_reconciliation/ci/run_trial.py tasks/business_finance/month_end_reconciliation/ci/experiment.yaml

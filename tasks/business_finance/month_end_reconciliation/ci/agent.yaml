@@ -1,0 +1,7 @@
+harness: codex
+executor: sandbox
+model: gpt-5.4
+config:
+  provider: direct
+  reasoning_effort: medium
+  otel_enabled: false

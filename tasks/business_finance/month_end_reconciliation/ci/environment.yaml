@@ -1,0 +1,11 @@
+snapshots:
+  cpu-free-ubuntu:
+    provider: docker
+    image: ale-ubuntu22-docker
+    docker:
+      image_ref: ale-reconciliation-ci:local
+      cpus: 2
+      memory: 4g
+      shm_size: 512m
+task_data_source: local:${env:ALE_TASK_DATA_ROOT}
+output_path: null
