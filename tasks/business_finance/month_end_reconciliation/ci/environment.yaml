@@ -8,4 +8,4 @@ snapshots:
       memory: 4g
       shm_size: 512m
 task_data_source: local:${env:ALE_TASK_DATA_ROOT}
-output_path: null
+output_path: local

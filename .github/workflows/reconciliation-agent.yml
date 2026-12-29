@@ -42,3 +42,54 @@ jobs:
           set -eu
           test -n "$OPENAI_API_KEY"
           uv run python tasks/business_finance/month_end_reconciliation/ci/run_trial.py tasks/business_finance/month_end_reconciliation/ci/experiment.yaml
+      - name: Collect sanitized trial artifacts
+        if: always()
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ALE_RECONCILIATION_REFERENCE: ${{ secrets.ALE_RECONCILIATION_REFERENCE }}
+        run: |
+          set -eu
+          uv run python - <<'PY'
+          import os
+          import shutil
+          from pathlib import Path
+
+          source = Path(".logs/ale/reconciliation-ci")
+          dest = Path(".logs/reconciliation-artifacts")
+          if dest.exists():
+              shutil.rmtree(dest)
+          dest.mkdir(parents=True)
+
+          allowed_names = {"eval_result.json", "events.jsonl", "trajectory.json"}
+          if source.exists():
+              for path in source.rglob("*"):
+                  if not path.is_file():
+                      continue
+                  relative = path.relative_to(source)
+                  if path.name not in allowed_names and "output" not in relative.parts:
+                      continue
+                  target = dest / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(path, target)
+
+          secrets = [
+              os.environ.get("OPENAI_API_KEY", ""),
+              os.environ.get("ALE_RECONCILIATION_REFERENCE", ""),
+          ]
+          for path in dest.rglob("*"):
+              if not path.is_file():
+                  continue
+              data = path.read_bytes()
+              for secret in secrets:
+                  if secret:
+                      data = data.replace(secret.encode(), b"[REDACTED]")
+              path.write_bytes(data)
+          PY
+      - name: Upload sanitized trial artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-trial-${{ github.run_id }}
+          path: .logs/reconciliation-artifacts
+          if-no-files-found: warn
+          retention-days: 14

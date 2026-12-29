@@ -4,10 +4,10 @@
   "summary": "Reconcile synthetic invoices, customer remittances, bank activity, credits, and refunds at month end; report allocations, balances, and exceptions.",
   "category": "business_finance",
   "software": ["Python"],
-  "taskPrompt": "Act as an accountant closing the books for fictional Northstar Supplies as of 2025-01-31. Read the accounting policy and CSV records in input/. Write allocations.csv, invoice_balances.csv, exceptions.csv, and summary.json to output/ using the specified schemas. Do not modify inputs or use external data.",
+  "taskPrompt": "Act as an accountant closing the books for fictional Juniper Row Supply as of 2025-03-31. Read the accounting policy and CSV records in input/. Write allocations.csv, invoice_balances.csv, exceptions.csv, and summary.json to output/ using the specified schemas. Do not modify inputs or use external data.",
   "agentMustDo": [
     "Reconcile posted customer payments with invoice references and bank deposits.",
-    "Apply the credit note and refund, recognize the duplicate bank row, and respect the cutoff.",
+    "Apply posted credit notes and refunds, recognize the duplicate bank row, and respect the cutoff.",
     "Flag the ambiguous remittance instead of guessing an allocation.",
     "Produce the four required CSV and JSON files."
   ],

@@ -39,8 +39,8 @@ def load():
     return [
         cb.Task(
             description=(
-                "Reconcile the fictional Northstar Supplies accounts receivable at "
-                f"2025-01-31. Read {cfg.input_dir}/task_prompt.md and the supplied "
+                "Reconcile the fictional Juniper Row Supply accounts receivable at "
+                f"2025-03-31. Read {cfg.input_dir}/task_prompt.md and the supplied "
                 f"CSV files. Write the four specified outputs to {cfg.remote_output_dir}. "
                 "Do not modify the inputs or use external data."
             ),

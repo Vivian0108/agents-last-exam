@@ -1,7 +1,7 @@
 # Month-end accounts receivable reconciliation
 
-You are closing the books for fictional company Northstar Supplies as of
-2025-01-31. Reconcile the supplied USD records. All dates are ISO calendar
+You are closing the books for fictional company Juniper Row Supply as of
+2025-03-31. Reconcile the supplied USD records. All dates are ISO calendar
 dates and all amounts are USD, with two decimal places.
 
 ## Files
@@ -49,15 +49,18 @@ numbers with at most two decimal places.
 `record_type,record_id,reason`
 
 Use `payment` for payment exceptions and `bank` for bank-row exceptions.
-Use only these exception reason codes:
+For payment exceptions, `record_id` is the `payment_id`. For bank-row
+exceptions, `record_id` is the duplicate row's `row_id`. Use only these
+exception reason codes:
 - `ambiguous_allocation` for a payment with multiple possible invoices and
   no allocation detail.
 - `duplicate_bank_row` for each duplicate bank-feed row.
 - `post_cutoff_deposit` for each payment with a deposit after the cutoff.
 
 `summary.json`: an object with exactly these numeric fields:
-`invoice_total`, `credit_total`, `allocated_payment_total`,
-`open_balance_total`.
+- `invoice_total`: sum of included invoice amounts.
+- `credit_total`: sum of credit notes applied by the cutoff.
+- `allocated_payment_total`: sum of all allocation amounts.
+- `open_balance_total`: sum of all invoice open balances.
 
-The summary must reflect the cutoff, refund and allocation policies above.
 Do not modify the inputs or use external data.

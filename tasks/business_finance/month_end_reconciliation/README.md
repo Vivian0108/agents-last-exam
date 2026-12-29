@@ -23,23 +23,30 @@ the reference separately as the framework's password-protected `reference.7z`
 and supply the password through the standard host environment. Other backends
 must provide an access-controlled reference staging location.
 
-The current case and reference have been exposed during development; they
-should not be treated as a secret benchmark test set. Create and validate new
-cases before a public benchmark release.
+The inputs in this package are public. The hidden reference must remain
+outside the repository and the workflow artifacts. The current reference is
+stored only in the operator's ignored `.logs/reconciliation-task-data/`
+directory and the GitHub Actions secret. Rotate the reference if it is ever
+exposed.
 
 ## Validation status
 
-This is a small prototype, not part of the published task lists. A local
-Docker smoke has exercised the local data-staging backend, setup, a
-non-agent solver, reference staging, and evaluation. It has not been
-reviewed by an accounting professional or validated in a full ALE agent run.
+This is a small prototype, not part of the published task lists. Local Docker
+testing has exercised the local data-staging backend, setup, a non-agent
+solver, reference staging, and evaluation. A manually triggered GitHub Actions
+trial also completed with Codex in the lightweight container. The task has not
+been reviewed by an accounting professional, and the calculated reference was
+checked by an independent local recomputation rather than an accountant.
 
 ## GitHub Actions trial
 
 `.github/workflows/reconciliation-agent.yml` runs manually on a standard
 Ubuntu runner using a task-specific lightweight container rather than the
-official ALE image. The container and its Codex launch have been smoke-tested;
-an authenticated agent run has not yet been validated.
+official ALE image. The environment uses `output_path: local` so the agent
+output is pulled to the runner before evaluation. After the trial, the
+workflow uploads allowlisted artifacts: agent output files, `eval_result.json`,
+`events.jsonl`, and `trajectory.json`. It excludes the runner task-data tree
+and redacts the configured secrets from the collected files.
 
 In the repository's Actions secrets, add:
 
@@ -47,12 +54,11 @@ In the repository's Actions secrets, add:
 - `ALE_RECONCILIATION_REFERENCE`: the complete JSON content of the separate
   `reference/expected.json`. Never commit it or paste it into a workflow log.
 
-The current development reference is under the operator's ignored
-`.logs/reconciliation-task-data/` directory. Set the secrets through GitHub's
-web interface, push the task and workflow to a trusted branch, and start
-**Reconciliation agent trial** from the Actions tab. Do not run this workflow
-from an untrusted branch: the workflow receives the secrets and runs an agent.
-GitHub runner minutes and model API calls may be billed separately.
+Set the secrets through GitHub's web interface, push the task and workflow to
+a trusted branch, and start **Reconciliation agent trial** from the Actions
+tab. Do not run this workflow from an untrusted branch: the workflow receives
+the secrets and runs an agent. GitHub runner minutes and model API calls may be
+billed separately.
 
 The lightweight runner calls ALE's per-unit lifecycle and performs checks
 for this task's host imports, Docker, and judge requirements. It deliberately
